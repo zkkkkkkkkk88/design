@@ -1,0 +1,168 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=DM+Mono:wght@300;400&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { background: #000; scroll-behavior: auto; }
+  body {
+    background: #000;
+    overflow-x: hidden;
+    font-family: 'DM Sans', 'Noto Sans SC', sans-serif;
+    color: rgba(255, 255, 255, 0.7);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::selection { background: rgba(108, 92, 231, 0.3); color: #fff; }
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(108, 92, 231, 0.15); border-radius: 1.5px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* === FILM GRAIN === */
+  .grain-overlay {
+    pointer-events: none; z-index: 15;
+  }
+  .grain-overlay::after {
+    content: '';
+    position: fixed; inset: 0;
+    opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-repeat: repeat; background-size: 180px 180px;
+    animation: grain-shift 0.4s steps(3) infinite;
+    pointer-events: none;
+  }
+  @keyframes grain-shift {
+    0%, 100% { transform: translate(0, 0); }
+    33% { transform: translate(-1px, 1px); }
+    66% { transform: translate(1px, -1px); }
+  }
+
+  /* === SCANLINES === */
+  .scanlines {
+    pointer-events: none; z-index: 16;
+  }
+  .scanlines::after {
+    content: '';
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0, 0, 0, 0.025) 2px,
+      rgba(0, 0, 0, 0.025) 4px
+    );
+    pointer-events: none;
+  }
+
+  /* === VIGNETTE === */
+  .vignette {
+    pointer-events: none; z-index: 14;
+  }
+  .vignette::after {
+    content: '';
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.6) 100%);
+    pointer-events: none;
+  }
+
+  /* === GLASS PANEL (HUD STYLE) === */
+  .glass-panel {
+    background: rgba(255, 255, 255, 0.02);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    transition:
+      background 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+  }
+  .glass-panel:hover {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(108, 92, 231, 0.3);
+    box-shadow:
+      0 0 50px rgba(108, 92, 231, 0.1),
+      inset 0 0 50px rgba(108, 92, 231, 0.025);
+    transform: translateY(-3px) scale(1.01);
+  }
+
+  /* === CORNER BRACKETS (HUD DECORATION) === */
+  .corner-bracket::before,
+  .corner-bracket::after {
+    content: '';
+    position: absolute;
+    width: 14px; height: 14px;
+    transition: border-color 0.4s ease;
+  }
+  .corner-bracket::before {
+    top: -1px; left: -1px;
+    border-top: 1px solid rgba(108, 92, 231, 0.2);
+    border-left: 1px solid rgba(108, 92, 231, 0.2);
+  }
+  .corner-bracket::after {
+    bottom: -1px; right: -1px;
+    border-bottom: 1px solid rgba(108, 92, 231, 0.2);
+    border-right: 1px solid rgba(108, 92, 231, 0.2);
+  }
+  .glass-panel:hover .corner-bracket::before,
+  .glass-panel:hover .corner-bracket::after {
+    border-color: rgba(108, 92, 231, 0.5);
+  }
+
+  /* === TEXT REVEAL (BLUR DISSOLVE) === */
+  .text-reveal {
+    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+                filter 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .text-hidden { opacity: 0; filter: blur(12px); }
+  .text-visible { opacity: 1; filter: blur(0); }
+
+  /* === HUD LINE DECORATION === */
+  .hud-line::before {
+    content: '';
+    position: absolute;
+    top: -8px; left: 0;
+    width: 24px; height: 1px;
+    background: rgba(108, 92, 231, 0.35);
+    transition: width 0.4s ease, background 0.4s ease;
+  }
+  .glass-panel:hover .hud-line::before {
+    width: 36px;
+    background: rgba(108, 92, 231, 0.55);
+  }
+
+  /* === BREATHING PULSE === */
+  @keyframes breathe {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+  }
+  .animate-breathe {
+    animation: breathe 4s ease-in-out infinite;
+  }
+}
+
+@layer utilities {
+  .text-glow-purple {
+    text-shadow: 0 0 40px rgba(108, 92, 231, 0.5), 0 0 80px rgba(108, 92, 231, 0.2), 0 0 120px rgba(108, 92, 231, 0.08);
+  }
+  .text-glow-cyan {
+    text-shadow: 0 0 30px rgba(0, 210, 255, 0.4), 0 0 60px rgba(0, 210, 255, 0.12);
+  }
+  .text-glow-strong {
+    text-shadow: 0 0 50px rgba(108, 92, 231, 0.7), 0 0 100px rgba(108, 92, 231, 0.3), 0 0 150px rgba(108, 92, 231, 0.1);
+  }
+}
